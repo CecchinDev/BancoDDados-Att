@@ -1,0 +1,53 @@
+CREATE TABLE Pacientes (
+    IdPaciente INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Nome VARCHAR(255) NOT NULL,
+    DataNascimento DATE NOT NULL
+);
+
+CREATE TABLE Consultas (
+    IdConsulta INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    IdPaciente INT NOT NULL,
+    DataConsulta DATE NOT NULL,
+    Medico VARCHAR(255) NOT NULL
+    FOREIGN KEY (IdPaciente) REFERENCES Pacientes(IdPaciente)
+);
+
+--1 Mostrar todos os pacientes atendidos por um médico específico.--
+SELECT p.Nome, c.DataConsulta, c.Medico
+FROM Pacientes p
+JOIN Consultas c ON p.IdPaciente = c.IdPaciente
+WHERE c.Medico = 'Dr. Almeida'
+ORDER BY c.DataConsulta;
+
+--2 Mostrar o número de consultas realizadas em cada dia.--
+SELECT DataConsulta, COUNT(*) AS TotalConsultas
+FROM Consultas
+GROUP BY DataConsulta
+ORDER BY DataConsulta;
+
+--3 Listar pacientes que nunca fizeram consulta.--
+SELECT p.Nome, p.DataNascimento
+FROM Pacientes p
+LEFT JOIN Consultas c ON p.IdPaciente = c.IdPaciente
+WHERE c.IdConsulta IS NULL
+ORDER BY p.Nome;
+
+--4 Mostrar o paciente mais velho.--
+SELECT TOP 1 Nome, DataNascimento
+FROM Pacientes
+ORDER BY DataNascimento ASC;
+
+
+INSERT INTO Pacientes (Nome, DataNascimento) VALUES
+('Ana Silva', '1985-03-12'),
+('Bruno Souza', '1990-07-23'),
+('Carla Mendes', '1978-11-05'),
+('Daniel Oliveira', '2000-01-19'),
+('Elisa Costa', '1995-06-30');
+
+INSERT INTO Consultas (IdPaciente, DataConsulta, Medico) VALUES
+(1, '2023-04-01', 'Dr. Almeida'),
+(2, '2023-04-02', 'Dra. Castro'),
+(3, '2023-04-03', 'Dr. Lima'),
+(4, '2023-04-04', 'Dra. Rocha'),
+(5, '2023-04-05', 'Dr. Fernandes');

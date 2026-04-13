@@ -1,0 +1,65 @@
+CREATE TABLE Filmes(
+	IdFilme INT IDENTITY (1,1) PRIMARY KEY, 
+	Titulo VARCHAR(255) NOT NULL,
+	Genero VARCHAR(255) NOT NULL,
+	Ano INT NOT NULL
+);
+
+CREATE TABLE Sessoes(
+	IdSessoes INT IDENTITY (1,1) PRIMARY KEY, 
+	IdFilme INT NULL,
+	Data DATE NOT NULL, 
+	Hora TIME NOT NULL,
+	CONSTRAINT FK_Sessoes_Filmes FOREIGN KEY (IdFilme) REFERENCES Filmes(IdFilme)
+);
+
+
+--1 Mostrar todos os filmes do gênero "Ação".--
+SELECT Titulo, Genero, Ano
+FROM Filmes
+WHERE Genero = 'Ação'
+ORDER BY Titulo;
+
+--2 Mostrar todas as sessões de filmes que estrearam após 2020.--
+SELECT s.Data, s.Hora, f.Titulo, f.Ano
+FROM Sessoes s
+JOIN Filmes f ON s.IdFilme = f.IdFilme
+WHERE f.Ano > 2020
+ORDER BY s.Data, s.Hora;
+
+--3 Contar quantas sessões existem para cada filme.--
+SELECT f.Titulo, COUNT(s.IdSessoes) AS TotalSessoes
+FROM Filmes f
+LEFT JOIN Sessoes s ON f.IdFilme = s.IdFilme
+GROUP BY f.IdFilme, f.Titulo
+ORDER BY TotalSessoes DESC;
+
+--4 Listar o título e a data de todas as sessões programadas.--
+SELECT f.Titulo, s.Data, s.Hora
+FROM Sessoes s
+JOIN Filmes f ON s.IdFilme = f.IdFilme
+ORDER BY s.Data, s.Hora;
+
+INSERT INTO Filmes(Titulo, Genero, Ano) VALUES 
+('Telefone Preto', 'Terror', 2021),
+('Lindas e Letais', 'Ação', 2026),
+('A Empregada', 'Drama', 2026),
+('10 Coisas que Odeio em Você', 'Romance', 2020),
+('Como Treinar Seu Dragão', 'Animação', 2018);
+
+INSERT INTO Sessoes(IdFilme, Data, Hora) VALUES
+(1, '2021-08-25', '18:10'),
+(1, '2021-08-25', '15:30'),
+(1, '2021-08-25', '19:00'),
+(2, '2026-02-17', '16:40'),
+(2, '2026-02-17', '18:10'),
+(2, '2026-02-17', '20:00'),
+(3, '2026-02-05', '17:40'),
+(3, '2026-02-05', '18:30'),
+(3, '2026-02-05', '19:20'),
+(4, '2020-08-25', '18:10'),
+(4, '2020-08-25', '18:10'),
+(4, '2020-08-25', '18:10'),
+(5, '2018-10-18', '17:50'),
+(5, '2018-10-18', '18:50'),
+(5, '2018-10-18', '20:40');

@@ -1,0 +1,57 @@
+CREATE TABLE Albuns (
+    IdAlbum INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Nome VARCHAR(255) NOT NULL,
+    Artista VARCHAR(255) NOT NULL,
+    AnoLancamento INT NOT NULL
+);
+
+CREATE TABLE Musicas (
+    IdMusica INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    IdAlbum INT NOT NULL,
+    Titulo VARCHAR(255) NOT NULL,
+    DuracaoSegundos INT NOT NULL,
+    FOREIGN KEY (IdAlbum) REFERENCES Albuns(IdAlbum)
+);
+
+--1 Mostrar todas as músicas de um álbum específico.--
+SELECT m.Titulo, m.DuracaoSegundos
+FROM Musicas m
+JOIN Albuns a ON m.IdAlbum = a.IdAlbum
+WHERE a.Nome = 'Eclipse Musical'
+ORDER BY m.Titulo;
+
+--2 Mostrar o total de músicas por artista.--
+SELECT a.Artista, COUNT(m.IdMusica) AS TotalMusicas
+FROM Albuns a
+JOIN Musicas m ON a.IdAlbum = m.IdAlbum
+GROUP BY a.Artista
+ORDER BY TotalMusicas DESC;
+
+--3 Mostrar o álbum com maior duração total de músicas.--
+SELECT TOP 1 a.Nome, a.Artista, SUM(m.DuracaoSegundos) AS DuracaoTotalSegundos
+FROM Albuns a
+JOIN Musicas m ON a.IdAlbum = m.IdAlbum
+GROUP BY a.IdAlbum, a.Nome, a.Artista
+ORDER BY DuracaoTotalSegundos DESC;
+
+--4 Mostrar músicas com mais de 5 minutos de duração.--
+SELECT m.Titulo, a.Nome AS Album, a.Artista, m.DuracaoSegundos
+FROM Musicas m
+JOIN Albuns a ON m.IdAlbum = a.IdAlbum
+WHERE m.DuracaoSegundos > 300
+ORDER BY m.DuracaoSegundos DESC;
+
+
+INSERT INTO Albuns (Nome, Artista, AnoLancamento) VALUES
+('Eclipse Musical', 'Banda A', 2018),
+('Som da Cidade', 'Banda B', 2020),
+('Noites de Jazz', 'Artista C', 2019),
+('Rock em Alta', 'Banda D', 2021),
+('Cl ssicos do Pop', 'Artista E', 2017);
+
+INSERT INTO Musicas (IdAlbum, Titulo, DuracaoSegundos) VALUES
+(1, 'Abertura', 180),
+(1, 'Luar', 210),
+(1, 'Caminhos', 240),
+(2, 'Cidade em Festa', 200),
+(2, 'Noite Vibrante', 220);
